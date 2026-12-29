@@ -38,7 +38,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
 </div>
 <div id="err"></div>
 <script>
-  var V = '?v=12282238';   // 빌드마다 바뀌는 번호 → 아이폰이 옛 파일과 새 파일을 섞어 쓰지 않게
+  var V = '?v=12292014';   // 빌드마다 바뀌는 번호 → 아이폰이 옛 파일과 새 파일을 섞어 쓰지 않게
   var LOG = [];
   function addLog(t) { LOG.push(String(t)); if (LOG.length > 8) LOG.shift(); }
   var oe = console.error; console.error = function () { addLog(Array.prototype.join.call(arguments, ' ')); oe.apply(console, arguments); };
@@ -61,6 +61,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
   window.addEventListener('resize', fitLater);
   window.addEventListener('orientationchange', fitLater);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitLater);
+  // 가로 고정 시도 (안드로이드 크롬 등 지원 브라우저만 · 아이폰은 게임 안 「가로로 돌려 주세요」 안내)
+  window.addEventListener('touchend', lockLand, { once: true });
   fit();
   var config = {
     dataUrl: 'Build/iPhoneWeb.data.unityweb' + V,
@@ -87,7 +89,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
       try { var pr = rf.call(d, { navigationUI: 'hide' }); if (pr && pr.then) pr.then(lockLand).catch(function () {}); else lockLand(); } catch (e) {}
     } else lockLand();
   }
-  function lockLand() { }   // 세로 · 가로 자유 (화면 방향에 맞춰 게임 배치가 바뀜)
+  function lockLand() { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); } catch(e) {} }   // 가로 고정 (지원 브라우저만 · 아이폰은 게임 안 안내)
   if (/Android/i.test(navigator.userAgent)) { document.addEventListener('touchend', goFull, { passive: true }); document.addEventListener('click', goFull); }
   var s = document.createElement('script');
   s.src = 'Build/iPhoneWeb.loader.js' + V;
@@ -96,7 +98,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
       var v = Math.round(p * 100);
       document.getElementById('fill').style.width = v + '%';
       document.getElementById('pct').textContent = (v < 100 ? '불러오는 중… ' : '준비 중… ') + v + '%';
-      if (v >= 100 && !stuck) stuck = setTimeout(function () { if (document.getElementById('load').style.display === 'none') return; var e = document.getElementById('err'); e.textContent = '30초째 준비 중 (빌드 12282238) · 기록: ' + (LOG.length ? LOG.join(' / ') : '없음'); e.style.display = 'block'; }, 30000);
+      if (v >= 100 && !stuck) stuck = setTimeout(function () { if (document.getElementById('load').style.display === 'none') return; var e = document.getElementById('err'); e.textContent = '30초째 준비 중 (빌드 12292014) · 기록: ' + (LOG.length ? LOG.join(' / ') : '없음'); e.style.display = 'block'; }, 30000);
     }).then(function () {
       var l = document.getElementById('load'); l.style.opacity = 0; setTimeout(function () { l.style.display = 'none'; }, 500);
     }).catch(function (m) { var e = document.getElementById('err'); e.textContent = '실행 오류: ' + m; e.style.display = 'block'; });
