@@ -39,8 +39,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
   <div class="tip">처음 한 번은 조금 오래 걸려요 (와이파이 추천)<br>아이폰: 공유 버튼 → 「홈 화면에 추가」<br>안드로이드: 크롬 메뉴(⋮) → 「앱 설치」 또는 「홈 화면에 추가」하면 전체 화면으로 즐길 수 있어요</div>
 </div>
 <div id="err"></div>
+<div id="lost" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,10,.85);color:#e8eef6;z-index:15;font-size:18px">잠시만요… 화면을 다시 불러오고 있어요</div>
 <script>
-  var V = '?v=12300224';   // 빌드마다 바뀌는 번호 → 아이폰이 옛 파일과 새 파일을 섞어 쓰지 않게
+  var V = '?v=12302331';   // 빌드마다 바뀌는 번호 → 아이폰이 옛 파일과 새 파일을 섞어 쓰지 않게
   var LOG = [];
   function addLog(t) { LOG.push(String(t)); if (LOG.length > 8) LOG.shift(); }
   var oe = console.error; console.error = function () { addLog(Array.prototype.join.call(arguments, ' ')); oe.apply(console, arguments); };
@@ -50,10 +51,13 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
   var canvas = document.getElementById('c');
   // 휴대폰은 화질 배율을 1.5로 제한 → 메모리 절약 (화면 돌릴 때 사파리가 죽는 것 방지)
   var MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
-  var DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2);
+  var DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.25 : 2);   // 휴대폰 1.25배 → 화면 메모리 절약
   // 세로↔가로 돌릴 때: 회전 애니메이션 중에 크기가 여러 번 바뀌면 그때마다 화면 메모리를 새로 잡다가 터짐
   // → 회전이 끝나고 0.4초 뒤에 딱 한 번만 크기를 맞춤
-  var inst = null;
+  var inst = null, fixW = 0, fixH = 0;
+  // 아이폰이 그래픽(WebGL)을 잠깐 끊어도 오류창 대신 안내만 띄우고 다시 붙기를 기다림
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); document.getElementById('lost').style.display = 'flex'; }, false);
+  canvas.addEventListener('webglcontextrestored', function () { document.getElementById('lost').style.display = 'none'; }, false);
   function portrait() { return MOBILE && window.innerHeight > window.innerWidth; }
   function fit() {
     var rot = document.getElementById('rot');
@@ -61,7 +65,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
     rot.style.display = 'none';
     var r = canvas.getBoundingClientRect();
     var w = Math.max(1, Math.round(r.width * DPR)), h = Math.max(1, Math.round(r.height * DPR));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    // 해상도는 처음 가로로 들었을 때 한 번만 정함 → 돌리거나 흔들거나 주소창이 숨었다 나와도 다시 잡지 않음 (화면에 맞게 늘이기만)
+    // 크기가 20% 넘게 달라질 때만 (기기 화면 자체가 바뀐 경우) 다시 정함
+    if (!fixW || Math.abs(w - fixW) / fixW > .2 || Math.abs(h - fixH) / fixH > .2) { fixW = w; fixH = h; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
     sendSafe();
   }
   // 노치 · 홈바 영역을 게임에 알려 줌 → 체력바 · 버튼이 가려지지 않게 안쪽으로
@@ -115,7 +121,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
       var v = Math.round(p * 100);
       document.getElementById('fill').style.width = v + '%';
       document.getElementById('pct').textContent = (v < 100 ? '불러오는 중… ' : '준비 중… ') + v + '%';
-      if (v >= 100 && !stuck) stuck = setTimeout(function () { if (document.getElementById('load').style.display === 'none') return; var e = document.getElementById('err'); e.textContent = '30초째 준비 중 (빌드 12300224) · 기록: ' + (LOG.length ? LOG.join(' / ') : '없음'); e.style.display = 'block'; }, 30000);
+      if (v >= 100 && !stuck) stuck = setTimeout(function () { if (document.getElementById('load').style.display === 'none') return; var e = document.getElementById('err'); e.textContent = '30초째 준비 중 (빌드 12302331) · 기록: ' + (LOG.length ? LOG.join(' / ') : '없음'); e.style.display = 'block'; }, 30000);
     }).then(function (u) {
       inst = u; fit(); setTimeout(sendSafe, 800);
       var l = document.getElementById('load'); l.style.opacity = 0; setTimeout(function () { l.style.display = 'none'; }, 500);
