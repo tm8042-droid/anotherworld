@@ -41,7 +41,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
 <div id="err"></div>
 <div id="lost" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,10,.85);color:#e8eef6;z-index:15;font-size:18px">잠시만요… 화면을 다시 불러오고 있어요</div>
 <script>
-  var V = '?v=01011151';   // 빌드마다 바뀌는 번호 → 아이폰이 옛 파일과 새 파일을 섞어 쓰지 않게
+  var V = '?v=01011344';   // 빌드마다 바뀌는 번호 → 아이폰이 옛 파일과 새 파일을 섞어 쓰지 않게
   var LOG = [];
   function addLog(t) { LOG.push(String(t)); if (LOG.length > 8) LOG.shift(); }
   var oe = console.error; console.error = function () { addLog(Array.prototype.join.call(arguments, ' ')); oe.apply(console, arguments); };
@@ -121,7 +121,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hid
       var v = Math.round(p * 100);
       document.getElementById('fill').style.width = v + '%';
       document.getElementById('pct').textContent = (v < 100 ? '불러오는 중… ' : '준비 중… ') + v + '%';
-      if (v >= 100 && !stuck) stuck = setTimeout(function () { if (document.getElementById('load').style.display === 'none') return; var e = document.getElementById('err'); e.textContent = '30초째 준비 중 (빌드 01011151) · 기록: ' + (LOG.length ? LOG.join(' / ') : '없음'); e.style.display = 'block'; }, 30000);
+      if (v >= 100 && !stuck) stuck = setTimeout(function () { if (document.getElementById('load').style.display === 'none') return; var e = document.getElementById('err'); e.textContent = '30초째 준비 중 (빌드 01011344) · 기록: ' + (LOG.length ? LOG.join(' / ') : '없음'); e.style.display = 'block'; }, 30000);
     }).then(function (u) {
       inst = u; fit(); setTimeout(sendSafe, 800);
       var l = document.getElementById('load'); l.style.opacity = 0; setTimeout(function () { l.style.display = 'none'; }, 500);
